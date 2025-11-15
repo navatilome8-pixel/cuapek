@@ -1,0 +1,76 @@
+<!doctype html>
+function openCheckout(){
+if(cart.length===0){showModal('<h3>Keranjang kosong</h3><p>Tambahkan produk sebelum checkout.</p><div style="text-align:right;margin-top:12px"><button class="btn btn-ghost" onclick="closeModal()">Tutup</button></div>');return}
+const total = cart.reduce((s,i)=>s+i.price,0);
+showModal(`<h3>Checkout</h3>
+<p>Total pembayaran: <strong>Rp ${currency(total)}</strong></p>
+<p>Pilih metode pembayaran:</p>
+<div style="display:flex;gap:8px;margin-top:8px">
+<button class="btn btn-blue" onclick="payQRIS()">Bayar dengan QRIS</button>
+<button class="btn btn-yellow" onclick="payCOD()">COD (Bayar di Tempat)</button>
+</div>
+<div style="margin-top:12px;text-align:right"><button class="btn btn-ghost" onclick="closeModal()">Batal</button></div>`);
+}
+
+
+function payQRIS(){
+const total = cart.reduce((s,i)=>s+i.price,0);
+const data = encodeURIComponent(`Pembayaran+QRIS+Pedagang+Alat+Kesehatan+Total+Rp+${total}`);
+const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${data}`;
+showModal(`<h3>Bayar dengan QRIS</h3><p>Scan QR di bawah untuk membayar:</p><div style=\"text-align:center;margin-top:8px\"><img src=\"${qrUrl}\" alt=\"QRIS\"></div><p style=\"margin-top:8px;opacity:0.8\">Setelah membayar, tekan "Selesai".</p><div style=\"display:flex;gap:8px;justify-content:flex-end;margin-top:12px\"><button class=\"btn btn-ghost\" onclick=\"cancelPayment()\">Batal Pembayaran</button><button class=\"btn btn-blue\" onclick=\"confirmPayment()\">Selesai</button></div>`);
+}
+
+
+function payCOD(){
+showModal(`<h3>Bayar di Tempat (COD)</h3><p>Pilih: Pesanan akan dibawa ke alamat Anda, bayar kurir saat menerima.</p><div style=\"display:flex;gap:8px;justify-content:flex-end;margin-top:12px\"><button class=\"btn btn-ghost\" onclick=\"closeModal()\">Batal</button><button class=\"btn btn-blue\" onclick=\"confirmCOD()\">Konfirmasi COD</button></div>`);
+}
+
+
+function confirmPayment(){
+// Simulate success
+clearCart();
+showModal('<h3>Pembayaran Berhasil</h3><p>Terima kasih! Pesanan Anda telah diterima dan sedang diproses.</p><div style="text-align:right;margin-top:10px"><button class="btn btn-blue" onclick="closeModal()">Tutup</button></div>');
+}
+
+
+function confirmCOD(){
+clearCart();
+showModal('<h3>Pesanan COD Dikonfirmasi</h3><p>Paket akan dikirim dan Anda membayar saat diterima.</p><div style="text-align:right;margin-top:10px"><button class="btn btn-blue" onclick="closeModal()">Tutup</button></div>');
+}
+
+
+function cancelPayment(){
+// Batal pembayaran from payment modal
+closeModal();
+showModal('<h3>Pembayaran Dibatalkan</h3><p>Pembayaran dibatalkan. Keranjang masih tersedia.</p><div style="text-align:right;margin-top:10px"><button class="btn btn-ghost" onclick="closeModal()">Tutup</button></div>');
+}
+
+
+// modal helpers
+function showModal(html){
+const back = document.getElementById('modalBackdrop');
+const cont = document.getElementById('modalContent');
+cont.innerHTML = html;
+back.style.display='flex';
+}
+function closeModal(){document.getElementById('modalBackdrop').style.display='none'}
+
+
+// small ui helpers
+function pulseCart(){const el=document.getElementById('cartPanel');el.animate([{transform:'scale(1)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:350})}
+function scrollToProducts(){document.getElementById('products').scrollIntoView({behavior:'smooth'})}
+
+
+// remove backdrop on click outside
+document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()})
+
+
+// maps
+function openMaps(){window.open('https://maps.app.goo.gl/4PfParBTeJ8SRSwHA?g_st=aw','_blank')}
+
+
+// init
+renderProducts();updateCartUI();
+</script>
+</body>
+</html>
